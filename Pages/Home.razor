@@ -1,0 +1,67 @@
+﻿@page "/"
+@inject HttpClient Http
+
+<PageTitle>Personagem DBZ</PageTitle>
+
+<h1>Buscar Personagem de Dragon Ball</h1>
+<p>Digite o ID do personagem (ex: 1 para Goku, 2 para Vegeta).</p>
+
+<div style="margin-bottom: 15px;">
+    <input @bind="characterId" placeholder="Digite o ID" />
+    <button @onclick="GetCharacterData">Buscar</button>
+</div>
+
+@if (isLoading)
+{
+    <p><em>Carregando...</em></p>
+}
+else if (errorMessage != null)
+{
+    <p style="color: red;">@errorMessage</p>
+}
+else if (character != null)
+{
+    <h2>Informações do Personagem</h2>
+    <p><strong>Nome:</strong> @character.Name</p>
+    <p><strong>Planeta de Origem:</strong> @character.OriginPlanet.Name</p>
+    
+    <h3>Transformações:</h3>
+    <ul>
+        @foreach (var transform in character.Transformations)
+        {
+            <li>@transform.Name</li>
+        }
+    </ul>
+}
+
+@code {
+    private string characterId = "1"; // ID inicial
+    private Personagem? character; // Armazena os dados do personagem
+    private string? errorMessage; // Armazena mensagens de erro
+    private bool isLoading = false; // Indica se está carregando
+
+    private async Task GetCharacterData()
+    {
+        isLoading = true;
+        errorMessage = null;
+        character = null;
+
+        try
+        {
+            // Constrói a URL da API com o ID fornecido
+            string apiUrl = $"https://dragonball-api.com/api/characters/{characterId}";
+            
+            // Faz a chamada GET e converte o JSON para o nosso modelo C#
+            character = await Http.GetFromJsonAsync<Personagem>(apiUrl);
+        }
+        catch (Exception ex)
+        {
+            // Captura qualquer erro (ex: ID não encontrado, API offline)
+            errorMessage = $"Erro ao buscar personagem: {ex.Message}";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+}
